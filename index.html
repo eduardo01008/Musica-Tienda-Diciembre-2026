@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Biciclos • Música en Tienda</title>
+  <title>Musica Tienda</title>
   <style>
     :root {
       --bg-dark: #0a0c0e;
@@ -16,6 +16,12 @@
       --white: #ffffff;
       --muted: #a1a1aa;
       --border: rgba(255, 255, 255, 0.09);
+    }
+
+    @property --angulo-luz {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
     }
 
     * {
@@ -68,20 +74,54 @@
       height: 150px;
       margin: 0 auto 14px;
       border-radius: 22px;
-      padding: 6px;
-      background: linear-gradient(135deg, var(--green), var(--orange));
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      padding: 5px;
+      background: conic-gradient(
+        from var(--angulo-luz),
+        var(--green-bright) 0deg 95deg,
+        rgba(34, 197, 94, 0.2) 95deg 180deg,
+        var(--orange-bright) 180deg 275deg,
+        rgba(249, 115, 22, 0.2) 275deg 360deg
+      );
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      animation: girarLuz 3.2s linear infinite;
       transition: transform 0.35s ease, box-shadow 0.35s ease;
     }
 
+    .logo-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 24px;
+      background: conic-gradient(
+        from var(--angulo-luz),
+        var(--green-bright) 0deg 95deg,
+        transparent 95deg 180deg,
+        var(--orange-bright) 180deg 275deg,
+        transparent 275deg 360deg
+      );
+      filter: blur(8px);
+      opacity: 0.55;
+      z-index: 0;
+      pointer-events: none;
+    }
+
     .logo-wrap.activo {
-      animation: pulsoLogo 2.4s ease-in-out infinite;
-      box-shadow: 0 0 28px rgba(34, 197, 94, 0.35), 0 0 24px rgba(249, 115, 22, 0.25);
+      animation: girarLuz 1.8s linear infinite, pulsoLogo 2.2s ease-in-out infinite;
+    }
+
+    .logo-wrap.activo::before {
+      opacity: 0.85;
     }
 
     .logo-wrap.modo-promo {
-      background: linear-gradient(135deg, var(--orange), var(--orange-bright));
+      animation: girarLuz 1.2s linear infinite;
       box-shadow: 0 0 30px rgba(249, 115, 22, 0.5);
+    }
+
+    @keyframes girarLuz {
+      to {
+        --angulo-luz: 360deg;
+      }
     }
 
     @keyframes pulsoLogo {
@@ -89,11 +129,13 @@
         transform: scale(1);
       }
       50% {
-        transform: scale(1.035);
+        transform: scale(1.03);
       }
     }
 
     .logo-wrap img {
+      position: relative;
+      z-index: 1;
       width: 100%;
       height: 100%;
       object-fit: contain;
@@ -128,20 +170,10 @@
     }
 
     h1 {
-      margin: 0 0 4px;
-      font-size: 23px;
+      margin: 0 0 18px;
+      font-size: 24px;
       font-weight: 800;
       letter-spacing: 0.3px;
-    }
-
-    h1 span {
-      color: var(--orange-bright);
-    }
-
-    .sub {
-      margin: 0 0 18px;
-      font-size: 13px;
-      color: var(--muted);
     }
 
     .now-playing {
@@ -288,8 +320,7 @@
     </div>
 
     <div id="modoBadge" class="badge">BICICLOS • COMERCIAL CADA 1H</div>
-    <h1>Radio <span>Biciclos</span></h1>
-    <p class="sub">Tu Mundo en Ferretería • Ambiente en Tienda</p>
+    <h1>Musica Tienda</h1>
 
     <section class="now-playing">
       <div id="eqBars" class="eq">
