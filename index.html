@@ -3,45 +3,287 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Música en Tienda</title>
+  <title>Biciclos • Música en Tienda</title>
   <style>
+    :root {
+      --bg-dark: #0a0c0e;
+      --card-bg: #13171a;
+      --surface: rgba(255, 255, 255, 0.04);
+      --green: #16a34a;
+      --green-bright: #22c55e;
+      --orange: #f97316;
+      --orange-bright: #fb923c;
+      --white: #ffffff;
+      --muted: #a1a1aa;
+      --border: rgba(255, 255, 255, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: sans-serif;
-      text-align: center;
-      padding: 40px 20px;
-      background: #121212;
-      color: #ffffff;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(22, 163, 74, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(249, 115, 22, 0.20), transparent 45%),
+        var(--bg-dark);
+      color: var(--white);
+      overflow-x: hidden;
     }
-    button {
-      background: #1db954;
-      color: #ffffff;
-      border: none;
-      padding: 15px 30px;
-      font-size: 18px;
-      border-radius: 30px;
-      cursor: pointer;
-      font-weight: bold;
-    }
-    button:active {
-      transform: scale(0.98);
-    }
-    #estado {
-      margin-top: 20px;
-      color: #b3b3b3;
-      font-size: 15px;
-    }
-    audio {
-      margin-top: 20px;
+
+    .card {
       width: 100%;
-      max-width: 420px;
+      max-width: 440px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--green);
+      border-radius: 26px;
+      padding: 26px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      text-align: center;
+      animation: entradaSuave 0.55s ease-out;
+    }
+
+    @keyframes entradaSuave {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .logo-wrap {
+      position: relative;
+      width: 150px;
+      height: 150px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      padding: 6px;
+      background: linear-gradient(135deg, var(--green), var(--orange));
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .logo-wrap.activo {
+      animation: pulsoLogo 2.4s ease-in-out infinite;
+      box-shadow: 0 0 28px rgba(34, 197, 94, 0.35), 0 0 24px rgba(249, 115, 22, 0.25);
+    }
+
+    .logo-wrap.modo-promo {
+      background: linear-gradient(135deg, var(--orange), var(--orange-bright));
+      box-shadow: 0 0 30px rgba(249, 115, 22, 0.5);
+    }
+
+    @keyframes pulsoLogo {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.035);
+      }
+    }
+
+    .logo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 17px;
+      background: #000000;
+      display: block;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      margin-bottom: 10px;
+    }
+
+    .badge.promo {
+      background: rgba(249, 115, 22, 0.2);
+      color: #fdba74;
+      border-color: rgba(249, 115, 22, 0.45);
+      animation: parpadeoPromo 1.2s ease-in-out infinite;
+    }
+
+    @keyframes parpadeoPromo {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    h1 span {
+      color: var(--orange-bright);
+    }
+
+    .sub {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .now-playing {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 15px 14px;
+      margin-bottom: 18px;
+    }
+
+    .eq {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 4px;
+      height: 22px;
+      margin-bottom: 8px;
+    }
+
+    .eq span {
+      width: 4px;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(to top, var(--green-bright), var(--orange-bright));
+      transition: height 0.2s ease;
+    }
+
+    .eq.sonando span {
+      animation: ecualizador 0.85s ease-in-out infinite;
+    }
+
+    .eq.sonando span:nth-child(2) { animation-delay: 0.15s; }
+    .eq.sonando span:nth-child(3) { animation-delay: 0.3s; }
+    .eq.sonando span:nth-child(4) { animation-delay: 0.1s; }
+    .eq.sonando span:nth-child(5) { animation-delay: 0.25s; }
+
+    @keyframes ecualizador {
+      0%, 100% { height: 6px; }
+      50% { height: 22px; }
+    }
+
+    .label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    #estado {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--white);
+      word-break: break-word;
+    }
+
+    .timer {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 13px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.18s ease, background 0.18s ease;
+    }
+
+    button:hover {
+      filter: brightness(1.08);
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--green), var(--green-bright));
+      color: #06130a;
+      flex: 1 1 165px;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--white);
+      border: 1px solid var(--border);
+    }
+
+    .btn-promo {
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.24), rgba(251, 146, 60, 0.16));
+      color: #fdba74;
+      border: 1px solid rgba(249, 115, 22, 0.45);
+      width: 100%;
+    }
+
+    audio {
+      width: 100%;
+      height: 42px;
+      border-radius: 12px;
     }
   </style>
 </head>
 <body>
-  <h2>Música en Tienda</h2>
-  <button id="btnPlay">▶ Iniciar Música</button>
-  <p id="estado">Presiona el botón para comenzar</p>
-  <audio id="player" controls></audio>
+  <main class="card">
+    <div id="logoBox" class="logo-wrap">
+      <img id="logoImg" src="LOGO NEW CON TRAZO 2026 BICICLOS.jpg" alt="Logo Biciclos">
+    </div>
+
+    <div id="modoBadge" class="badge">BICICLOS • COMERCIAL CADA 1H</div>
+    <h1>Radio <span>Biciclos</span></h1>
+    <p class="sub">Tu Mundo en Ferretería • Ambiente en Tienda</p>
+
+    <section class="now-playing">
+      <div id="eqBars" class="eq">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="label">Reproduciendo ahora</div>
+      <p id="estado">Presiona Iniciar para comenzar</p>
+      <div id="contadorComercial" class="timer">Próximo comercial en: 60:00</div>
+    </section>
+
+    <div class="controls">
+      <button id="btnPlay" class="btn-primary">▶ Iniciar / Reanudar</button>
+      <button id="btnNext" class="btn-secondary">⏭ Siguiente</button>
+      <button id="btnPromo" class="btn-promo">📢 Reproducir comercial ahora</button>
+    </div>
+
+    <audio id="player" controls></audio>
+  </main>
 
   <script>
     const canciones = [
@@ -87,15 +329,55 @@
     ];
 
     const comercial = "comercial.mp3";
-    const intervaloMs = 60 * 60 * 1000; // Cada 1 hora
+    const intervaloSegundos = 60 * 60; // 1 hora
 
     const player = document.getElementById("player");
     const estado = document.getElementById("estado");
+    const contadorComercial = document.getElementById("contadorComercial");
+    const modoBadge = document.getElementById("modoBadge");
+    const logoBox = document.getElementById("logoBox");
+    const eqBars = document.getElementById("eqBars");
     const btnPlay = document.getElementById("btnPlay");
+    const btnNext = document.getElementById("btnNext");
+    const btnPromo = document.getElementById("btnPromo");
 
     let cola = [];
+    let segundosRestantes = intervaloSegundos;
     let tocarComercialPendiente = false;
     let reproduciendoComercial = false;
+    let iniciado = false;
+
+    function formatearNombre(archivo) {
+      return archivo.replace(/\.(mp3|m4a)$/i, "");
+    }
+
+    function formatearTiempo(seg) {
+      const mins = Math.floor(seg / 60);
+      const secs = seg % 60;
+      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function actualizarEstadoVisual(esComercial) {
+      if (esComercial) {
+        modoBadge.textContent = "ANUNCIO BICICLOS";
+        modoBadge.classList.add("promo");
+        logoBox.classList.add("modo-promo");
+      } else {
+        modoBadge.textContent = "BICICLOS • COMERCIAL CADA 1H";
+        modoBadge.classList.remove("promo");
+        logoBox.classList.remove("modo-promo");
+      }
+    }
+
+    function actualizarAnimacionReproduccion(activa) {
+      if (activa) {
+        logoBox.classList.add("activo");
+        eqBars.classList.add("sonando");
+      } else {
+        logoBox.classList.remove("activo");
+        eqBars.classList.remove("sonando");
+      }
+    }
 
     function mezclar(array) {
       const copia = [...array];
@@ -115,31 +397,45 @@
 
     function reproducirSiguiente() {
       reproduciendoComercial = false;
+      iniciado = true;
       const pista = siguienteCancion();
       player.src = pista;
-      estado.textContent = "Sonando: " + pista;
+      actualizarEstadoVisual(false);
+      estado.textContent = formatearNombre(pista);
       player.play().catch(() => {});
     }
 
     function reproducirComercial() {
       reproduciendoComercial = true;
       tocarComercialPendiente = false;
+      segundosRestantes = intervaloSegundos;
+      iniciado = true;
       player.src = comercial;
-      estado.textContent = "📢 Comercial de Tienda";
+      actualizarEstadoVisual(true);
+      estado.textContent = "Comercial Biciclos";
       player.play().catch(() => {});
     }
 
-    // Si algún archivo no carga o no existe, pasa automáticamente al siguiente
-    player.addEventListener("error", () => {
-      if (reproduciendoComercial) {
-        reproduciendoComercial = false;
+    setInterval(() => {
+      if (!iniciado) return;
+      if (segundosRestantes > 0) {
+        segundosRestantes--;
       }
+      if (segundosRestantes === 0 && !reproduciendoComercial) {
+        tocarComercialPendiente = true;
+      }
+      contadorComercial.textContent = tocarComercialPendiente
+        ? "Comercial listo: sonará al terminar esta pista"
+        : `Próximo comercial en: ${formatearTiempo(segundosRestantes)}`;
+    }, 1000);
+
+    player.addEventListener("play", () => actualizarAnimacionReproduccion(true));
+    player.addEventListener("pause", () => actualizarAnimacionReproduccion(false));
+
+    player.addEventListener("error", () => {
+      reproduciendoComercial = false;
       reproducirSiguiente();
     });
-
-    setInterval(() => {
-      tocarComercialPendiente = true;
-    }, intervaloMs);
 
     player.addEventListener("ended", () => {
       if (reproduciendoComercial) {
@@ -151,7 +447,22 @@
       }
     });
 
-    btnPlay.addEventListener("click", reproducirSiguiente);
+    btnPlay.addEventListener("click", () => {
+      if (!player.src) {
+        reproducirSiguiente();
+      } else {
+        iniciado = true;
+        player.play().catch(() => {});
+      }
+    });
+
+    btnNext.addEventListener("click", () => {
+      reproducirSiguiente();
+    });
+
+    btnPromo.addEventListener("click", () => {
+      reproducirComercial();
+    });
   </script>
 </body>
 </html>
