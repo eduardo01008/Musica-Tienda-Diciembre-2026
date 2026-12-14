@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Música en Tienda</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      padding: 40px 20px;
+      background: #121212;
+      color: #ffffff;
+    }
+    button {
+      background: #1db954;
+      color: #ffffff;
+      border: none;
+      padding: 15px 30px;
+      font-size: 18px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+    #estado {
+      margin-top: 20px;
+      color: #b3b3b3;
+      font-size: 15px;
+    }
+    audio {
+      margin-top: 20px;
+      width: 100%;
+      max-width: 420px;
+    }
+  </style>
+</head>
+<body>
+  <h2>Música en Tienda</h2>
+  <button id="btnPlay">▶ Iniciar Música</button>
+  <p id="estado">Presiona el botón para comenzar</p>
+  <audio id="player" controls></audio>
+
+  <script>
+    const canciones = [
+      "Cancion1.mp3",
+      "Cancion2.mp3",
+      "Cancion3.m4a",
+      "Cancion4.mp3",
+      "Cancion5.m4a",
+      "Cancion6.mp3",
+      "Cancion7.m4a",
+      "Cancion8.m4a",
+      "Cancion9.m4a",
+      "Cancion10.mp3",
+      "Cancion11.m4a",
+      "Cancion12.m4a",
+      "Cancion13.m4a",
+      "Cancion15.m4a",
+      "Cancion16.m4a",
+      "Cancion17.m4a",
+      "Cancion18.mp3",
+      "Cancion19.m4a",
+      "Cancion20.m4a",
+      "Cancion21.m4a",
+      "Cancion22.m4a",
+      "Cancion23.mp3",
+      "Cancion24.m4a",
+      "Cancion25.m4a",
+      "Cancion26.mp3",
+      "Cancion27.m4a",
+      "Cancion28.m4a",
+      "Cancion29.mp3",
+      "Cancion30.m4a",
+      "Cancion31.m4a",
+      "Cancion32.m4a",
+      "Cancion32.mp3",
+      "Cancion33.m4a",
+      "Cancion34.mp3",
+      "Cancion35.m4a",
+      "Cancion36.m4a",
+      "Cancion37.m4a",
+      "Cancion38.m4a",
+      "Cancion39.mp3"
+    ];
+
+    const comercial = "comercial.mp3";
+    const intervaloMs = 60 * 60 * 1000; // Cada 1 hora
+
+    const player = document.getElementById("player");
+    const estado = document.getElementById("estado");
+    const btnPlay = document.getElementById("btnPlay");
+
+    let cola = [];
+    let tocarComercialPendiente = false;
+    let reproduciendoComercial = false;
+
+    function mezclar(array) {
+      const copia = [...array];
+      for (let i = copia.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copia[i], copia[j]] = [copia[j], copia[i]];
+      }
+      return copia;
+    }
+
+    function siguienteCancion() {
+      if (cola.length === 0) {
+        cola = mezclar(canciones);
+      }
+      return cola.pop();
+    }
+
+    function reproducirSiguiente() {
+      reproduciendoComercial = false;
+      const pista = siguienteCancion();
+      player.src = pista;
+      estado.textContent = "Sonando: " + pista;
+      player.play().catch(() => {});
+    }
+
+    function reproducirComercial() {
+      reproduciendoComercial = true;
+      tocarComercialPendiente = false;
+      player.src = comercial;
+      estado.textContent = "📢 Comercial de Tienda";
+      player.play().catch(() => {});
+    }
+
+    // Si algún archivo no carga o no existe, pasa automáticamente al siguiente
+    player.addEventListener("error", () => {
+      if (reproduciendoComercial) {
+        reproduciendoComercial = false;
+      }
+      reproducirSiguiente();
+    });
+
+    setInterval(() => {
+      tocarComercialPendiente = true;
+    }, intervaloMs);
+
+    player.addEventListener("ended", () => {
+      if (reproduciendoComercial) {
+        reproducirSiguiente();
+      } else if (tocarComercialPendiente) {
+        reproducirComercial();
+      } else {
+        reproducirSiguiente();
+      }
+    });
+
+    btnPlay.addEventListener("click", reproducirSiguiente);
+  </script>
+</body>
+</html>
