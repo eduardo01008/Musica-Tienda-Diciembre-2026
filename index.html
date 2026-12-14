@@ -18,12 +18,6 @@
       --border: rgba(255, 255, 255, 0.09);
     }
 
-    @property --angulo-luz {
-      syntax: "<angle>";
-      initial-value: 0deg;
-      inherits: false;
-    }
-
     *, *::before, *::after {
       box-sizing: border-box;
     }
@@ -54,17 +48,17 @@
       padding: 26px 22px 20px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
       text-align: center;
-      animation: entradaSuave 0.55s ease-out;
+      animation: entradaSuave 0.45s ease-out;
     }
 
     @keyframes entradaSuave {
       from {
         opacity: 0;
-        transform: translateY(14px) scale(0.98);
+        transform: translateY(10px);
       }
       to {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: translateY(0);
       }
     }
 
@@ -75,61 +69,44 @@
       margin: 0 auto 14px;
       border-radius: 22px;
       padding: 5px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      transition: box-shadow 0.25s ease;
+    }
+
+    /* Capa giratoria acelerada por GPU (solo transform: rotate) */
+    .logo-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -45%;
       background: conic-gradient(
-        from var(--angulo-luz),
+        from 0deg,
         var(--green-bright) 0deg 95deg,
         rgba(34, 197, 94, 0.2) 95deg 180deg,
         var(--orange-bright) 180deg 275deg,
         rgba(249, 115, 22, 0.2) 275deg 360deg
       );
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
-      animation: girarLuz 3.2s linear infinite;
-      transition: transform 0.35s ease, box-shadow 0.35s ease;
-    }
-
-    .logo-wrap::before {
-      content: "";
-      position: absolute;
-      inset: -3px;
-      border-radius: 24px;
-      background: conic-gradient(
-        from var(--angulo-luz),
-        var(--green-bright) 0deg 95deg,
-        transparent 95deg 180deg,
-        var(--orange-bright) 180deg 275deg,
-        transparent 275deg 360deg
-      );
-      filter: blur(8px);
-      opacity: 0.55;
+      will-change: transform;
+      animation: girarBorde 4s linear infinite;
       z-index: 0;
       pointer-events: none;
     }
 
-    .logo-wrap.activo {
-      animation: girarLuz 1.8s linear infinite, pulsoLogo 2.2s ease-in-out infinite;
-    }
-
     .logo-wrap.activo::before {
-      opacity: 0.85;
+      animation: girarBorde 2.2s linear infinite;
     }
 
     .logo-wrap.modo-promo {
-      animation: girarLuz 1.2s linear infinite;
-      box-shadow: 0 0 30px rgba(249, 115, 22, 0.5);
+      box-shadow: 0 0 24px rgba(249, 115, 22, 0.45);
     }
 
-    @keyframes girarLuz {
+    .logo-wrap.modo-promo::before {
+      animation: girarBorde 1.4s linear infinite;
+    }
+
+    @keyframes girarBorde {
       to {
-        --angulo-luz: 360deg;
-      }
-    }
-
-    @keyframes pulsoLogo {
-      0%, 100% {
-        transform: scale(1);
-      }
-      50% {
-        transform: scale(1.03);
+        transform: rotate(360deg);
       }
     }
 
@@ -161,7 +138,7 @@
       background: rgba(249, 115, 22, 0.2);
       color: #fdba74;
       border-color: rgba(249, 115, 22, 0.45);
-      animation: parpadeoPromo 1.2s ease-in-out infinite;
+      animation: parpadeoPromo 1.4s ease-in-out infinite;
     }
 
     @keyframes parpadeoPromo {
@@ -195,10 +172,13 @@
 
     .eq span {
       width: 4px;
-      height: 6px;
+      height: 22px;
       border-radius: 999px;
       background: linear-gradient(to top, var(--green-bright), var(--orange-bright));
-      transition: height 0.2s ease;
+      transform: scaleY(0.28);
+      transform-origin: bottom;
+      will-change: transform;
+      transition: transform 0.2s ease;
     }
 
     .eq.sonando span {
@@ -211,8 +191,8 @@
     .eq.sonando span:nth-child(5) { animation-delay: 0.25s; }
 
     @keyframes ecualizador {
-      0%, 100% { height: 6px; }
-      50% { height: 22px; }
+      0%, 100% { transform: scaleY(0.28); }
+      50% { transform: scaleY(1); }
     }
 
     .label {
@@ -259,7 +239,7 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.14s ease, filter 0.18s ease, background 0.18s ease;
+      transition: transform 0.12s ease, filter 0.15s ease;
       white-space: nowrap;
     }
 
@@ -311,12 +291,21 @@
       color: var(--orange-bright);
       font-weight: 700;
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .card,
+      .logo-wrap::before,
+      .badge.promo,
+      .eq.sonando span {
+        animation: none !important;
+      }
+    }
   </style>
 </head>
 <body>
   <main class="card">
     <div id="logoBox" class="logo-wrap">
-      <img id="logoImg" src="logo-biciclos.jpg" alt="Logo Biciclos">
+      <img id="logoImg" src="logo-biciclos.jpg" alt="Logo Biciclos" width="150" height="150" fetchpriority="high" decoding="async">
     </div>
 
     <div id="modoBadge" class="badge">BICICLOS • COMERCIAL CADA 1H</div>
@@ -419,6 +408,7 @@
       let tocarComercialPendiente = false;
       let reproduciendoComercial = false;
       let iniciado = false;
+      let pausadoManual = false;
       let reintentosError = 0;
       let wakeLock = null;
 
@@ -430,9 +420,7 @@
               wakeLock = null;
             });
           }
-        } catch (_) {
-          // Ignorar si el navegador o el entorno no permiten Wake Lock
-        }
+        } catch (_) {}
       }
 
       async function liberarWakeLock() {
@@ -459,10 +447,12 @@
 
         navigator.mediaSession.setActionHandler("play", () => {
           iniciado = true;
+          pausadoManual = false;
           solicitarWakeLock();
           reproducirSeguro();
         });
         navigator.mediaSession.setActionHandler("pause", () => {
+          pausadoManual = true;
           player.pause();
         });
         navigator.mediaSession.setActionHandler("previoustrack", () => {
@@ -536,6 +526,7 @@
       function cargarPista(pista) {
         reproduciendoComercial = false;
         iniciado = true;
+        pausadoManual = false;
         const nombre = formatearNombre(pista);
         player.setAttribute("src", pista);
         player.load();
@@ -573,6 +564,7 @@
         tocarComercialPendiente = false;
         segundosRestantes = intervaloSegundos;
         iniciado = true;
+        pausadoManual = false;
         player.setAttribute("src", comercial);
         player.load();
         actualizarEstadoVisual(true);
@@ -583,7 +575,7 @@
       }
 
       setInterval(() => {
-        if (!iniciado || player.paused) return;
+        if (!iniciado || pausadoManual || player.paused) return;
         if (segundosRestantes > 0) {
           segundosRestantes--;
         }
@@ -596,7 +588,7 @@
       }, 1000);
 
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && !player.paused) {
+        if (document.visibilityState === "visible" && !player.paused && !pausadoManual) {
           solicitarWakeLock();
         }
       });
@@ -604,11 +596,13 @@
       player.addEventListener("play", () => {
         reintentosError = 0;
         iniciado = true;
+        pausadoManual = false;
         actualizarAnimacionReproduccion(true);
         solicitarWakeLock();
       });
 
       player.addEventListener("pause", () => {
+        pausadoManual = true;
         actualizarAnimacionReproduccion(false);
         liberarWakeLock();
       });
@@ -621,6 +615,7 @@
           reproducirSiguiente();
         } else {
           iniciado = false;
+          pausadoManual = true;
           actualizarAnimacionReproduccion(false);
           liberarWakeLock();
           estado.textContent = `No se pudo cargar: ${archivoActual}`;
@@ -639,12 +634,15 @@
 
       btnPlayPause.addEventListener("click", () => {
         if (!player.getAttribute("src")) {
+          pausadoManual = false;
           reproducirSiguiente();
         } else if (player.paused) {
           iniciado = true;
+          pausadoManual = false;
           solicitarWakeLock();
           reproducirSeguro();
         } else {
+          pausadoManual = true;
           player.pause();
         }
       });
