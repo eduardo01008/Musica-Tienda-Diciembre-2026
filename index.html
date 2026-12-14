@@ -301,19 +301,19 @@
     </section>
 
     <div class="main-controls">
-      <button id="btnPrev" class="btn-secondary">⏮ Anterior</button>
-      <button id="btnPlayPause" class="btn-primary">▶ Iniciar</button>
-      <button id="btnNext" class="btn-secondary">⏭ Siguiente</button>
+      <button id="btnPrev" type="button" class="btn-secondary">⏮ Anterior</button>
+      <button id="btnPlayPause" type="button" class="btn-primary">▶ Iniciar</button>
+      <button id="btnNext" type="button" class="btn-secondary">⏭ Siguiente</button>
     </div>
 
     <div class="seek-controls">
-      <button id="btnBack" class="btn-secondary">⏪ -10s</button>
-      <button id="btnForward" class="btn-secondary">⏩ +10s</button>
+      <button id="btnBack" type="button" class="btn-secondary">⏪ -10s</button>
+      <button id="btnForward" type="button" class="btn-secondary">⏩ +10s</button>
     </div>
 
-    <button id="btnPromo" class="btn-promo">📢 Reproducir comercial ahora</button>
+    <button id="btnPromo" type="button" class="btn-promo">📢 Reproducir comercial ahora</button>
 
-    <audio id="player" controls></audio>
+    <audio id="player" controls preload="metadata"></audio>
 
     <footer class="creator-footer">
       Creator. <span>By-Melendez</span>
@@ -321,78 +321,254 @@
   </main>
 
   <script>
-    const canciones = [
-      "Cancion1.mp3",
-      "Cancion2.mp3",
-      "Cancion3.m4a",
-      "Cancion4.mp3",
-      "Cancion5.m4a",
-      "Cancion6.mp3",
-      "Cancion7.m4a",
-      "Cancion8.m4a",
-      "Cancion9.m4a",
-      "Cancion10.mp3",
-      "Cancion11.m4a",
-      "Cancion12.m4a",
-      "Cancion13.m4a",
-      "Cancion15.m4a",
-      "Cancion16.m4a",
-      "Cancion17.m4a",
-      "Cancion18.mp3",
-      "Cancion19.m4a",
-      "Cancion20.m4a",
-      "Cancion21.m4a",
-      "Cancion22.m4a",
-      "Cancion23.mp3",
-      "Cancion24.m4a",
-      "Cancion25.m4a",
-      "Cancion26.mp3",
-      "Cancion27.m4a",
-      "Cancion28.m4a",
-      "Cancion29.mp3",
-      "Cancion30.m4a",
-      "Cancion31.m4a",
-      "Cancion32.m4a",
-      "Cancion32.mp3",
-      "Cancion33.m4a",
-      "Cancion34.mp3",
-      "Cancion35.m4a",
-      "Cancion36.m4a",
-      "Cancion37.m4a",
-      "Cancion38.m4a",
-      "Cancion39.mp3"
-    ];
+    (function () {
+      const canciones = [
+        "Cancion1.mp3",
+        "Cancion2.mp3",
+        "Cancion3.m4a",
+        "Cancion4.mp3",
+        "Cancion5.m4a",
+        "Cancion6.mp3",
+        "Cancion7.m4a",
+        "Cancion8.m4a",
+        "Cancion9.m4a",
+        "Cancion10.mp3",
+        "Cancion11.m4a",
+        "Cancion12.m4a",
+        "Cancion13.m4a",
+        "Cancion15.m4a",
+        "Cancion16.m4a",
+        "Cancion17.m4a",
+        "Cancion18.mp3",
+        "Cancion19.m4a",
+        "Cancion20.m4a",
+        "Cancion21.m4a",
+        "Cancion22.m4a",
+        "Cancion23.mp3",
+        "Cancion24.m4a",
+        "Cancion25.m4a",
+        "Cancion26.mp3",
+        "Cancion27.m4a",
+        "Cancion28.m4a",
+        "Cancion29.mp3",
+        "Cancion30.m4a",
+        "Cancion31.m4a",
+        "Cancion32.m4a",
+        "Cancion32.mp3",
+        "Cancion33.m4a",
+        "Cancion34.mp3",
+        "Cancion35.m4a",
+        "Cancion36.m4a",
+        "Cancion37.m4a",
+        "Cancion38.m4a",
+        "Cancion39.mp3"
+      ];
 
-    const comercial = "comercial.mp3";
-    const intervaloSegundos = 60 * 60; // 1 hora
-    const saltoSegundos = 10;
+      const comercial = "comercial.mp3";
+      const intervaloSegundos = 60 * 60;
+      const saltoSegundos = 10;
 
-    const player = document.getElementById("player");
-    const estado = document.getElementById("estado");
-    const contadorComercial = document.getElementById("contadorComercial");
-    const modoBadge = document.getElementById("modoBadge");
-    const logoBox = document.getElementById("logoBox");
-    const eqBars = document.getElementById("eqBars");
-    const btnPrev = document.getElementById("btnPrev");
-    const btnPlayPause = document.getElementById("btnPlayPause");
-    const btnNext = document.getElementById("btnNext");
-    const btnBack = document.getElementById("btnBack");
-    const btnForward = document.getElementById("btnForward");
-    const btnPromo = document.getElementById("btnPromo");
+      const player = document.getElementById("player");
+      const estado = document.getElementById("estado");
+      const contadorComercial = document.getElementById("contadorComercial");
+      const modoBadge = document.getElementById("modoBadge");
+      const logoBox = document.getElementById("logoBox");
+      const eqBars = document.getElementById("eqBars");
+      const btnPrev = document.getElementById("btnPrev");
+      const btnPlayPause = document.getElementById("btnPlayPause");
+      const btnNext = document.getElementById("btnNext");
+      const btnBack = document.getElementById("btnBack");
+      const btnForward = document.getElementById("btnForward");
+      const btnPromo = document.getElementById("btnPromo");
 
-    let cola = [];
-    let historial = [];
-    let indiceHistorial = -1;
-    let segundosRestantes = intervaloSegundos;
-    let tocarComercialPendiente = false;
-    let reproduciendoComercial = false;
-    let iniciado = false;
+      let cola = [];
+      let historial = [];
+      let indiceHistorial = -1;
+      let segundosRestantes = intervaloSegundos;
+      let tocarComercialPendiente = false;
+      let reproduciendoComercial = false;
+      let iniciado = false;
+      let reintentosError = 0;
 
-    function formatearNombre(archivo) {
-      return archivo.replace(/\.(mp3|m4a)$/i, "");
-    }
+      function formatearNombre(archivo) {
+        return archivo.replace(/\.(mp3|m4a)$/i, "");
+      }
 
-    function formatearTiempo(seg) {
-      const mins = Math.floor(seg / 60);
-      const secs = seg % 60;
-      return `${String(mins).
+      function formatearTiempo(seg) {
+        const mins = Math.floor(seg / 60);
+        const secs = seg % 60;
+        return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+
+      function actualizarEstadoVisual(esComercial) {
+        if (esComercial) {
+          modoBadge.textContent = "ANUNCIO BICICLOS";
+          modoBadge.classList.add("promo");
+          logoBox.classList.add("modo-promo");
+        } else {
+          modoBadge.textContent = "BICICLOS • COMERCIAL CADA 1H";
+          modoBadge.classList.remove("promo");
+          logoBox.classList.remove("modo-promo");
+        }
+      }
+
+      function actualizarAnimacionReproduccion(activa) {
+        if (activa) {
+          logoBox.classList.add("activo");
+          eqBars.classList.add("sonando");
+          btnPlayPause.textContent = "⏸ Pausar";
+        } else {
+          logoBox.classList.remove("activo");
+          eqBars.classList.remove("sonando");
+          btnPlayPause.textContent = player.getAttribute("src") ? "▶ Reanudar" : "▶ Iniciar";
+        }
+      }
+
+      function reproducirSeguro() {
+        const promesa = player.play();
+        if (promesa && typeof promesa.catch === "function") {
+          promesa.catch(() => {
+            actualizarAnimacionReproduccion(false);
+          });
+        }
+      }
+
+      function mezclar(array) {
+        const copia = [...array];
+        for (let i = copia.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copia[i], copia[j]] = [copia[j], copia[i]];
+        }
+        return copia;
+      }
+
+      function siguienteCancionAleatoria() {
+        if (cola.length === 0) {
+          cola = mezclar(canciones);
+        }
+        return cola.pop();
+      }
+
+      function cargarPista(pista) {
+        reproduciendoComercial = false;
+        iniciado = true;
+        player.setAttribute("src", pista);
+        player.load();
+        actualizarEstadoVisual(false);
+        estado.textContent = formatearNombre(pista);
+        reproducirSeguro();
+      }
+
+      function reproducirSiguiente() {
+        if (indiceHistorial < historial.length - 1) {
+          indiceHistorial++;
+          cargarPista(historial[indiceHistorial]);
+          return;
+        }
+        const pista = siguienteCancionAleatoria();
+        historial.push(pista);
+        indiceHistorial = historial.length - 1;
+        cargarPista(pista);
+      }
+
+      function reproducirAnterior() {
+        if (indiceHistorial > 0) {
+          indiceHistorial--;
+          cargarPista(historial[indiceHistorial]);
+        } else if (historial.length === 1) {
+          player.currentTime = 0;
+          reproducirSeguro();
+        }
+      }
+
+      function reproducirComercial() {
+        reproduciendoComercial = true;
+        tocarComercialPendiente = false;
+        segundosRestantes = intervaloSegundos;
+        iniciado = true;
+        player.setAttribute("src", comercial);
+        player.load();
+        actualizarEstadoVisual(true);
+        estado.textContent = "Comercial Biciclos";
+        reproducirSeguro();
+      }
+
+      setInterval(() => {
+        if (!iniciado) return;
+        if (segundosRestantes > 0) {
+          segundosRestantes--;
+        }
+        if (segundosRestantes === 0 && !reproduciendoComercial) {
+          tocarComercialPendiente = true;
+        }
+        contadorComercial.textContent = tocarComercialPendiente
+          ? "Comercial listo: sonará al terminar esta pista"
+          : `Próximo comercial en: ${formatearTiempo(segundosRestantes)}`;
+      }, 1000);
+
+      player.addEventListener("play", () => {
+        reintentosError = 0;
+        actualizarAnimacionReproduccion(true);
+      });
+
+      player.addEventListener("pause", () => actualizarAnimacionReproduccion(false));
+
+      player.addEventListener("error", () => {
+        const archivoActual = player.getAttribute("src") || "";
+        reintentosError++;
+        if (reintentosError <= 3) {
+          reproduciendoComercial = false;
+          reproducirSiguiente();
+        } else {
+          actualizarAnimacionReproduccion(false);
+          estado.textContent = `No se pudo cargar: ${archivoActual}`;
+        }
+      });
+
+      player.addEventListener("ended", () => {
+        if (reproduciendoComercial) {
+          reproducirSiguiente();
+        } else if (tocarComercialPendiente) {
+          reproducirComercial();
+        } else {
+          reproducirSiguiente();
+        }
+      });
+
+      btnPlayPause.addEventListener("click", () => {
+        if (!player.getAttribute("src")) {
+          reproducirSiguiente();
+        } else if (player.paused) {
+          iniciado = true;
+          reproducirSeguro();
+        } else {
+          player.pause();
+        }
+      });
+
+      btnPrev.addEventListener("click", () => {
+        reproducirAnterior();
+      });
+
+      btnNext.addEventListener("click", () => {
+        reproducirSiguiente();
+      });
+
+      btnBack.addEventListener("click", () => {
+        if (!player.getAttribute("src")) return;
+        player.currentTime = Math.max(0, player.currentTime - saltoSegundos);
+      });
+
+      btnForward.addEventListener("click", () => {
+        if (!player.getAttribute("src")) return;
+        const duracion = Number.isFinite(player.duration) ? player.duration : player.currentTime + saltoSegundos;
+        player.currentTime = Math.min(duracion, player.currentTime + saltoSegundos);
+      });
+
+      btnPromo.addEventListener("click", () => {
+        reproducirComercial();
+      });
+    })();
+  </script>
+</body>
+</html>
