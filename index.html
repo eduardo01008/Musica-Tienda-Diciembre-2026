@@ -24,7 +24,7 @@
       inherits: false;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
     }
 
@@ -420,6 +420,58 @@
       let reproduciendoComercial = false;
       let iniciado = false;
       let reintentosError = 0;
+      let wakeLock = null;
+
+      async function solicitarWakeLock() {
+        try {
+          if ("wakeLock" in navigator && !wakeLock) {
+            wakeLock = await navigator.wakeLock.request("screen");
+            wakeLock.addEventListener("release", () => {
+              wakeLock = null;
+            });
+          }
+        } catch (_) {
+          // Ignorar si el navegador o el entorno no permiten Wake Lock
+        }
+      }
+
+      async function liberarWakeLock() {
+        try {
+          if (wakeLock) {
+            await wakeLock.release();
+            wakeLock = null;
+          }
+        } catch (_) {
+          wakeLock = null;
+        }
+      }
+
+      function actualizarMediaSession(titulo, esComercial) {
+        if (!("mediaSession" in navigator)) return;
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: titulo,
+          artist: esComercial ? "Anuncio Biciclos" : "Biciclos • Música Tienda",
+          album: "Musica Tienda",
+          artwork: [
+            { src: "logo-biciclos.jpg", sizes: "512x512", type: "image/jpeg" }
+          ]
+        });
+
+        navigator.mediaSession.setActionHandler("play", () => {
+          iniciado = true;
+          solicitarWakeLock();
+          reproducirSeguro();
+        });
+        navigator.mediaSession.setActionHandler("pause", () => {
+          player.pause();
+        });
+        navigator.mediaSession.setActionHandler("previoustrack", () => {
+          reproducirAnterior();
+        });
+        navigator.mediaSession.setActionHandler("nexttrack", () => {
+          reproducirSiguiente();
+        });
+      }
 
       function formatearNombre(archivo) {
         return archivo.replace(/\.(mp3|m4a)$/i, "");
@@ -459,6 +511,7 @@
         const promesa = player.play();
         if (promesa && typeof promesa.catch === "function") {
           promesa.catch(() => {
+            iniciado = false;
             actualizarAnimacionReproduccion(false);
           });
         }
@@ -483,10 +536,13 @@
       function cargarPista(pista) {
         reproduciendoComercial = false;
         iniciado = true;
+        const nombre = formatearNombre(pista);
         player.setAttribute("src", pista);
         player.load();
         actualizarEstadoVisual(false);
-        estado.textContent = formatearNombre(pista);
+        estado.textContent = nombre;
+        actualizarMediaSession(nombre, false);
+        solicitarWakeLock();
         reproducirSeguro();
       }
 
@@ -521,11 +577,13 @@
         player.load();
         actualizarEstadoVisual(true);
         estado.textContent = "Comercial Biciclos";
+        actualizarMediaSession("Comercial Biciclos", true);
+        solicitarWakeLock();
         reproducirSeguro();
       }
 
       setInterval(() => {
-        if (!iniciado) return;
+        if (!iniciado || player.paused) return;
         if (segundosRestantes > 0) {
           segundosRestantes--;
         }
@@ -537,12 +595,23 @@
           : `Próximo comercial en: ${formatearTiempo(segundosRestantes)}`;
       }, 1000);
 
-      player.addEventListener("play", () => {
-        reintentosError = 0;
-        actualizarAnimacionReproduccion(true);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && !player.paused) {
+          solicitarWakeLock();
+        }
       });
 
-      player.addEventListener("pause", () => actualizarAnimacionReproduccion(false));
+      player.addEventListener("play", () => {
+        reintentosError = 0;
+        iniciado = true;
+        actualizarAnimacionReproduccion(true);
+        solicitarWakeLock();
+      });
+
+      player.addEventListener("pause", () => {
+        actualizarAnimacionReproduccion(false);
+        liberarWakeLock();
+      });
 
       player.addEventListener("error", () => {
         const archivoActual = player.getAttribute("src") || "";
@@ -551,7 +620,9 @@
           reproduciendoComercial = false;
           reproducirSiguiente();
         } else {
+          iniciado = false;
           actualizarAnimacionReproduccion(false);
+          liberarWakeLock();
           estado.textContent = `No se pudo cargar: ${archivoActual}`;
         }
       });
@@ -571,6 +642,7 @@
           reproducirSiguiente();
         } else if (player.paused) {
           iniciado = true;
+          solicitarWakeLock();
           reproducirSeguro();
         } else {
           player.pause();
