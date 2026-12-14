@@ -45,7 +45,7 @@
       border: 1px solid var(--border);
       border-top: 4px solid var(--green);
       border-radius: 26px;
-      padding: 26px 22px;
+      padding: 26px 22px 20px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
       text-align: center;
       animation: entradaSuave 0.55s ease-out;
@@ -210,14 +210,21 @@
       gap: 10px;
       justify-content: center;
       flex-wrap: wrap;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
+    }
+
+    .seek-controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 14px;
     }
 
     button {
       border: none;
       border-radius: 999px;
-      padding: 13px 18px;
-      font-size: 14px;
+      padding: 12px 16px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.14s ease, filter 0.18s ease, background 0.18s ease;
@@ -234,13 +241,15 @@
     .btn-primary {
       background: linear-gradient(135deg, var(--green), var(--green-bright));
       color: #06130a;
-      flex: 1 1 165px;
+      flex: 1 1 160px;
+      font-size: 14px;
     }
 
     .btn-secondary {
       background: rgba(255, 255, 255, 0.08);
       color: var(--white);
       border: 1px solid var(--border);
+      flex: 1 1 110px;
     }
 
     .btn-promo {
@@ -248,12 +257,27 @@
       color: #fdba74;
       border: 1px solid rgba(249, 115, 22, 0.45);
       width: 100%;
+      margin-bottom: 14px;
     }
 
     audio {
       width: 100%;
       height: 42px;
       border-radius: 12px;
+    }
+
+    .creator-footer {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.4px;
+    }
+
+    .creator-footer span {
+      color: var(--orange-bright);
+      font-weight: 700;
     }
   </style>
 </head>
@@ -277,12 +301,22 @@
     </section>
 
     <div class="controls">
-      <button id="btnPlay" class="btn-primary">▶ Iniciar / Reanudar</button>
+      <button id="btnPlayPause" class="btn-primary">▶ Iniciar</button>
       <button id="btnNext" class="btn-secondary">⏭ Siguiente</button>
-      <button id="btnPromo" class="btn-promo">📢 Reproducir comercial ahora</button>
     </div>
 
+    <div class="seek-controls">
+      <button id="btnBack" class="btn-secondary">⏪ -10s</button>
+      <button id="btnForward" class="btn-secondary">⏩ +10s</button>
+    </div>
+
+    <button id="btnPromo" class="btn-promo">📢 Reproducir comercial ahora</button>
+
     <audio id="player" controls></audio>
+
+    <footer class="creator-footer">
+      Creator. <span>By-Melendez</span>
+    </footer>
   </main>
 
   <script>
@@ -330,6 +364,7 @@
 
     const comercial = "comercial.mp3";
     const intervaloSegundos = 60 * 60; // 1 hora
+    const saltoSegundos = 10; // Segundos para adelantar/atrasar
 
     const player = document.getElementById("player");
     const estado = document.getElementById("estado");
@@ -337,8 +372,10 @@
     const modoBadge = document.getElementById("modoBadge");
     const logoBox = document.getElementById("logoBox");
     const eqBars = document.getElementById("eqBars");
-    const btnPlay = document.getElementById("btnPlay");
+    const btnPlayPause = document.getElementById("btnPlayPause");
     const btnNext = document.getElementById("btnNext");
+    const btnBack = document.getElementById("btnBack");
+    const btnForward = document.getElementById("btnForward");
     const btnPromo = document.getElementById("btnPromo");
 
     let cola = [];
@@ -373,9 +410,11 @@
       if (activa) {
         logoBox.classList.add("activo");
         eqBars.classList.add("sonando");
+        btnPlayPause.textContent = "⏸ Pausar";
       } else {
         logoBox.classList.remove("activo");
         eqBars.classList.remove("sonando");
+        btnPlayPause.textContent = player.src ? "▶ Reanudar" : "▶ Iniciar";
       }
     }
 
@@ -447,17 +486,30 @@
       }
     });
 
-    btnPlay.addEventListener("click", () => {
+    btnPlayPause.addEventListener("click", () => {
       if (!player.src) {
         reproducirSiguiente();
-      } else {
+      } else if (player.paused) {
         iniciado = true;
         player.play().catch(() => {});
+      } else {
+        player.pause();
       }
     });
 
     btnNext.addEventListener("click", () => {
       reproducirSiguiente();
+    });
+
+    btnBack.addEventListener("click", () => {
+      if (!player.src) return;
+      player.currentTime = Math.max(0, player.currentTime - saltoSegundos);
+    });
+
+    btnForward.addEventListener("click", () => {
+      if (!player.src) return;
+      const duracion = Number.isFinite(player.duration) ? player.duration : player.currentTime + saltoSegundos;
+      player.currentTime = Math.min(duracion, player.currentTime + saltoSegundos);
     });
 
     btnPromo.addEventListener("click", () => {
