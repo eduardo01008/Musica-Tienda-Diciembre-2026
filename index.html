@@ -205,29 +205,30 @@
       color: var(--muted);
     }
 
-    .controls {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
+    .main-controls {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
     }
 
     .seek-controls {
-      display: flex;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
-      justify-content: center;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     button {
       border: none;
       border-radius: 999px;
-      padding: 12px 16px;
+      padding: 12px 10px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       transition: transform 0.14s ease, filter 0.18s ease, background 0.18s ease;
+      white-space: nowrap;
     }
 
     button:hover {
@@ -241,15 +242,14 @@
     .btn-primary {
       background: linear-gradient(135deg, var(--green), var(--green-bright));
       color: #06130a;
-      flex: 1 1 160px;
       font-size: 14px;
+      padding: 13px 12px;
     }
 
     .btn-secondary {
       background: rgba(255, 255, 255, 0.08);
       color: var(--white);
       border: 1px solid var(--border);
-      flex: 1 1 110px;
     }
 
     .btn-promo {
@@ -284,7 +284,7 @@
 <body>
   <main class="card">
     <div id="logoBox" class="logo-wrap">
-      <img id="logoImg" src="LOGO NEW CON TRAZO 2026 BICICLOS.jpg" alt="Logo Biciclos">
+      <img id="logoImg" src="logo-biciclos.jpg" alt="Logo Biciclos">
     </div>
 
     <div id="modoBadge" class="badge">BICICLOS • COMERCIAL CADA 1H</div>
@@ -300,7 +300,8 @@
       <div id="contadorComercial" class="timer">Próximo comercial en: 60:00</div>
     </section>
 
-    <div class="controls">
+    <div class="main-controls">
+      <button id="btnPrev" class="btn-secondary">⏮ Anterior</button>
       <button id="btnPlayPause" class="btn-primary">▶ Iniciar</button>
       <button id="btnNext" class="btn-secondary">⏭ Siguiente</button>
     </div>
@@ -364,7 +365,7 @@
 
     const comercial = "comercial.mp3";
     const intervaloSegundos = 60 * 60; // 1 hora
-    const saltoSegundos = 10; // Segundos para adelantar/atrasar
+    const saltoSegundos = 10;
 
     const player = document.getElementById("player");
     const estado = document.getElementById("estado");
@@ -372,6 +373,7 @@
     const modoBadge = document.getElementById("modoBadge");
     const logoBox = document.getElementById("logoBox");
     const eqBars = document.getElementById("eqBars");
+    const btnPrev = document.getElementById("btnPrev");
     const btnPlayPause = document.getElementById("btnPlayPause");
     const btnNext = document.getElementById("btnNext");
     const btnBack = document.getElementById("btnBack");
@@ -379,6 +381,8 @@
     const btnPromo = document.getElementById("btnPromo");
 
     let cola = [];
+    let historial = [];
+    let indiceHistorial = -1;
     let segundosRestantes = intervaloSegundos;
     let tocarComercialPendiente = false;
     let reproduciendoComercial = false;
@@ -391,130 +395,4 @@
     function formatearTiempo(seg) {
       const mins = Math.floor(seg / 60);
       const secs = seg % 60;
-      return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-    }
-
-    function actualizarEstadoVisual(esComercial) {
-      if (esComercial) {
-        modoBadge.textContent = "ANUNCIO BICICLOS";
-        modoBadge.classList.add("promo");
-        logoBox.classList.add("modo-promo");
-      } else {
-        modoBadge.textContent = "BICICLOS • COMERCIAL CADA 1H";
-        modoBadge.classList.remove("promo");
-        logoBox.classList.remove("modo-promo");
-      }
-    }
-
-    function actualizarAnimacionReproduccion(activa) {
-      if (activa) {
-        logoBox.classList.add("activo");
-        eqBars.classList.add("sonando");
-        btnPlayPause.textContent = "⏸ Pausar";
-      } else {
-        logoBox.classList.remove("activo");
-        eqBars.classList.remove("sonando");
-        btnPlayPause.textContent = player.src ? "▶ Reanudar" : "▶ Iniciar";
-      }
-    }
-
-    function mezclar(array) {
-      const copia = [...array];
-      for (let i = copia.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copia[i], copia[j]] = [copia[j], copia[i]];
-      }
-      return copia;
-    }
-
-    function siguienteCancion() {
-      if (cola.length === 0) {
-        cola = mezclar(canciones);
-      }
-      return cola.pop();
-    }
-
-    function reproducirSiguiente() {
-      reproduciendoComercial = false;
-      iniciado = true;
-      const pista = siguienteCancion();
-      player.src = pista;
-      actualizarEstadoVisual(false);
-      estado.textContent = formatearNombre(pista);
-      player.play().catch(() => {});
-    }
-
-    function reproducirComercial() {
-      reproduciendoComercial = true;
-      tocarComercialPendiente = false;
-      segundosRestantes = intervaloSegundos;
-      iniciado = true;
-      player.src = comercial;
-      actualizarEstadoVisual(true);
-      estado.textContent = "Comercial Biciclos";
-      player.play().catch(() => {});
-    }
-
-    setInterval(() => {
-      if (!iniciado) return;
-      if (segundosRestantes > 0) {
-        segundosRestantes--;
-      }
-      if (segundosRestantes === 0 && !reproduciendoComercial) {
-        tocarComercialPendiente = true;
-      }
-      contadorComercial.textContent = tocarComercialPendiente
-        ? "Comercial listo: sonará al terminar esta pista"
-        : `Próximo comercial en: ${formatearTiempo(segundosRestantes)}`;
-    }, 1000);
-
-    player.addEventListener("play", () => actualizarAnimacionReproduccion(true));
-    player.addEventListener("pause", () => actualizarAnimacionReproduccion(false));
-
-    player.addEventListener("error", () => {
-      reproduciendoComercial = false;
-      reproducirSiguiente();
-    });
-
-    player.addEventListener("ended", () => {
-      if (reproduciendoComercial) {
-        reproducirSiguiente();
-      } else if (tocarComercialPendiente) {
-        reproducirComercial();
-      } else {
-        reproducirSiguiente();
-      }
-    });
-
-    btnPlayPause.addEventListener("click", () => {
-      if (!player.src) {
-        reproducirSiguiente();
-      } else if (player.paused) {
-        iniciado = true;
-        player.play().catch(() => {});
-      } else {
-        player.pause();
-      }
-    });
-
-    btnNext.addEventListener("click", () => {
-      reproducirSiguiente();
-    });
-
-    btnBack.addEventListener("click", () => {
-      if (!player.src) return;
-      player.currentTime = Math.max(0, player.currentTime - saltoSegundos);
-    });
-
-    btnForward.addEventListener("click", () => {
-      if (!player.src) return;
-      const duracion = Number.isFinite(player.duration) ? player.duration : player.currentTime + saltoSegundos;
-      player.currentTime = Math.min(duracion, player.currentTime + saltoSegundos);
-    });
-
-    btnPromo.addEventListener("click", () => {
-      reproducirComercial();
-    });
-  </script>
-</body>
-</html>
+      return `${String(mins).
